@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تذكرة سينما ليكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#5D0703;--velvet:#5D0703;--gold:#EEDCC8;--paper:#EEDCC8;--ink:#3a0402}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(circle at 50% 0,#7a120c,var(--night) 60%) fixed var(--night);color:var(--paper);font:17px/1.8 Tajawal,sans-serif;text-align:center;padding:24px 16px 60px;overflow-x:hidden}
+h1,h2{font-family:'Aref Ruqaa',serif;color:var(--gold);line-height:1.5}
+h1{font-size:2.3rem}h2{font-size:1.8rem;margin:56px 0 16px}
+[hidden]{display:none!important}
+.ticket{max-width:420px;margin:20px auto;background:var(--paper);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 14px 40px #0008}
+.top{padding:26px 20px}.top h1{color:var(--velvet)}
+.info{display:flex;justify-content:space-around;margin-top:14px}
+.info b{display:block;color:var(--velvet)}
+.stub{position:relative;border-top:3px dashed var(--velvet);padding:20px}
+.stub:before,.stub:after{content:"";position:absolute;top:-15px;width:28px;height:28px;border-radius:50%;background:var(--night)}
+.stub:before{right:-14px}.stub:after{left:-14px}
+#count{display:flex;justify-content:center;gap:10px;direction:ltr}
+#count div{background:var(--velvet);color:var(--paper);border-radius:10px;min-width:68px;padding:8px}
+#count b{display:block;font-size:1.7rem}
+button{font:700 1.05rem Tajawal,sans-serif;background:var(--velvet);color:var(--paper);border:2px solid var(--gold);border-radius:40px;padding:10px 28px;margin:6px;cursor:pointer}
+main{max-width:820px;margin:auto}
+.film{position:relative;height:420px;perspective:1000px;touch-action:pan-y;user-select:none}
+figure{position:absolute;top:0;left:50%;width:250px;margin-left:-125px;background:var(--paper);color:var(--ink);padding:10px 10px 4px;border-radius:14px;box-shadow:0 16px 36px #0008;cursor:pointer;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}
+figure .shot{aspect-ratio:3/4;background:var(--velvet) center/cover;color:var(--paper);display:grid;place-items:center;border-radius:8px}
+figure figcaption{font:700 1.4rem 'Aref Ruqaa',serif}
+.big{position:fixed;inset:0;z-index:9;background:#2a0201ee center/contain no-repeat;animation:zoom .4s ease}
+video{width:100%;border:4px solid var(--gold);border-radius:12px;background:#000}
+.snow{position:fixed;top:-20px;pointer-events:none;animation:fall linear infinite;opacity:.7}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.ticket{animation:drop 1.2s cubic-bezier(.2,1.3,.4,1) both,float 5s ease-in-out 1.2s infinite}
+.stub{transition:transform .9s ease-in,opacity .9s}
+.torn .stub{transform:translateY(70px) rotate(9deg);opacity:0}
+h1{animation:zoom 1.4s .4s both}
+#count b{animation:pulse 1s ease}
+button{transition:transform .25s}
+button:hover,button:active{transform:scale(1.07)}
+.yes:first-of-type{animation:pulse 1.6s infinite}
+.reveal{opacity:0;transform:translateY(50px) scale(.96);transition:1s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+#sequel:not([hidden]){animation:zoom 1s both}
+@keyframes drop{from{opacity:0;transform:translateY(-70px) rotate(-6deg)}}
+@keyframes float{50%{transform:translateY(-9px) rotate(.6deg)}}
+@keyframes zoom{from{opacity:0;transform:scale(.7)}}
+@keyframes pulse{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}*{animation:none!important;transition:none!important}}
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+main,.ticket{width:100%}
+.ticket{border:6px dotted var(--velvet);outline:6px solid var(--paper);box-shadow:0 0 50px #eedcc855,0 20px 50px #000a}
+.top h1{font-size:2.8rem}
+.stub:after{z-index:1}
+.ticket .top:after{content:"";display:block;height:38px;margin:16px 30px 0;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 9px,transparent 9px 11px)}
+.page{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.page h2{margin:0 0 22px;font-size:2.2rem}
+nav{margin-top:28px}
+.screen{padding:12px;border-radius:20px;background:#200101;box-shadow:0 0 70px #eedcc866}
+video{display:block;max-height:65vh}
+.card{max-width:460px;margin:auto;padding:36px 22px;border-radius:28px;background:var(--paper);color:var(--ink);outline:2px solid var(--paper);outline-offset:8px;box-shadow:0 20px 50px #0008}
+.card h2{color:var(--velvet)}
+#curtain{position:fixed;inset:0;z-index:20;pointer-events:none;direction:ltr;display:flex;justify-content:space-between}
+#curtain i{width:50%;background:repeating-linear-gradient(90deg,#3d0402 0 18px,#8a150d 36px,#3d0402 54px);transition:transform .7s ease-in-out;transform:translateX(-101%);box-shadow:0 0 30px #000}
+#curtain i+i{transform:translateX(101%)}
+#curtain.shut i{transform:none}
+#curtain.shut{pointer-events:auto}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.95)}}
+#env{position:relative;width:min(320px,88vw);height:210px;margin:190px auto 30px;cursor:pointer;perspective:900px;transform-style:preserve-3d;transition:transform .3s;filter:drop-shadow(0 20px 25px #000a)}
+#env>*{position:absolute}
+.back,.front{inset:0;border-radius:8px}
+.back{background:#c9ae90}
+.front{z-index:3;background:linear-gradient(#f8eadb,#e2c9ae);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.flap{z-index:4;inset:0 0 auto;height:125px;background:#dcc0a2;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s,z-index 0s .35s}
+.seal{z-index:5;top:92px;left:calc(50% - 27px);width:54px;height:54px;border-radius:50%;background:var(--velvet);color:var(--paper);display:grid;place-items:center;font-size:1.5rem;transition:.4s}
+.letter{z-index:2;left:14px;right:14px;top:10px;height:190px;overflow:auto;padding:14px;background:#fffaf2;color:var(--ink);border-radius:6px;transition:1s .6s cubic-bezier(.2,1.2,.4,1)}
+#env.open .flap{z-index:1;transform:rotateX(180deg)}
+#env.open .seal{opacity:0;transform:scale(2)}
+#env.open .letter{transform:translateY(-175px);height:260px;box-shadow:0 0 60px 18px #ffe9b0aa}
+#env:before{content:"";position:absolute;inset:-130px -60px;transform:translateZ(-60px);border-radius:50%;background:repeating-conic-gradient(#ffe9b055 0 8deg,transparent 0 22deg);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent);opacity:0;transition:opacity 1.5s;pointer-events:none}
+#env.open:before{opacity:1;animation:spin 25s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.credits{height:60vh;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 20% 80%,transparent);mask:linear-gradient(transparent,#000 20% 80%,transparent)}
+.credits>div{animation:roll 14s linear both}
+.credits h2{margin:0 0 45px;font-size:2.6rem}
+@keyframes roll{from{transform:translateY(60vh)}to{transform:translateY(8vh)}}
+@media (prefers-reduced-motion:reduce){.credits>div{transform:none}}
+.to{position:absolute;bottom:22px;inset-inline:0;font:700 1.5rem 'Aref Ruqaa',serif;color:var(--velvet)}
+.stamp{position:absolute;bottom:14px;left:14px;padding:4px 6px;font-size:.75rem;line-height:1.3;color:var(--velvet);background:#fffaf2;border:3px dotted var(--velvet);rotate:-8deg}
+.seal{background:radial-gradient(circle at 35% 30%,#b3261d,#5D0703 60%,#360201);border-radius:48% 52% 45% 55%/55% 46% 54% 45%;box-shadow:0 4px 8px #0008,inset 0 0 0 5px #6d0b06,inset 0 2px 8px 5px #0006}
+#sheet{position:fixed;inset:0;z-index:12;overflow:auto;padding:28px 14px;background:#1c0100e6;perspective:1200px}
+#sheet article{max-width:480px;margin:auto;padding:40px 28px;text-align:right;color:#35130c;font:700 1.25rem/2.1 'Aref Ruqaa',serif;border-radius:3px;background:linear-gradient(transparent 32.6%,#0000000f 33%,#fff6 33.6%,transparent 34%,transparent 66%,#0000000f 66.4%,#fff6 67%,transparent 67.4%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#f6ead8;box-shadow:inset 0 0 50px #a0703055,0 25px 60px #000;transform-origin:top;animation:unfold 1.2s ease both}
+#sheet article p{margin-bottom:14px;animation:ink 1.4s ease both}
+#sheet .date{text-align:left;font-size:1rem}
+#sheet .sign{text-align:left;font-size:1.6rem}
+#shut{display:block;margin:20px auto 0}
+@keyframes unfold{from{opacity:0;transform:rotateX(-80deg)}}
+@keyframes ink{from{opacity:0;filter:blur(4px)}}
+.film{height:510px}
+figure{top:62px;padding:0;border:0;width:250px;margin-left:-125px;border-radius:12px;background:#fff;direction:ltr;font-family:-apple-system,Tajawal,sans-serif}
+figure .bears{position:absolute;bottom:calc(100% - 7px);left:8px;width:130px}
+figure header,figure footer{display:flex;justify-content:space-between;align-items:center;padding:4px 14px;background:#f7f7f7;color:#1877d9}
+figure header{border-radius:12px 12px 0 0;border-bottom:1px solid #ddd;line-height:1.3}
+figure header>span:first-child{font-size:2rem}
+figure header div{color:#222}
+figure small{display:block;font-size:.7rem;color:#666}
+figure footer{border-radius:0 0 12px 12px;border-top:1px solid #ddd;padding-block:6px}
+figure footer svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;display:block}
+figure footer button{background:none;border:0;padding:0;margin:0;color:inherit}
+figure footer .liked{color:#d11}
+figure footer .liked svg{fill:currentColor}
+figure .shot{aspect-ratio:auto;border-radius:0;min-height:160px;background:#fff;color:#999}
+figure .shot img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}
+html,body{overflow-x:hidden}
+.film{overflow:hidden}
+body{line-height:1.9;letter-spacing:0;-webkit-font-smoothing:antialiased}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 35%,transparent 45%,#1600008c)}
+main,.ticket{position:relative;z-index:2}
+.page h2{text-shadow:0 3px 18px #0008}
+.page h2:after{content:"";display:block;width:70px;height:2px;margin:10px auto 0;background:currentColor;opacity:.5}
+button{box-shadow:0 8px 20px #0006;min-height:48px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+nav .go:last-child,#enter,.yes,#shut{background:var(--paper);color:var(--velvet)}
+.card .yes{background:var(--velvet);color:var(--paper)}
+button:focus-visible,#env:focus-visible{outline:3px solid #ffe9b0;outline-offset:4px}
+figure footer button{box-shadow:none;min-height:0}
+#dots{position:fixed;bottom:14px;inset-inline:0;display:flex;justify-content:center;gap:8px;z-index:3;pointer-events:none}
+#dots i{width:8px;height:8px;border-radius:8px;background:var(--paper);opacity:.35;transition:.4s}
+#dots i.on{width:26px;opacity:1}
+#leader{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:#1b0100}
+#leader b{position:relative;width:230px;height:230px;display:grid;place-items:center;border-radius:50%;border:4px solid var(--paper);outline:2px solid var(--paper);outline-offset:14px;font:700 8rem 'Aref Ruqaa',serif;color:var(--paper)}
+#leader b:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#eedcc855 var(--a),transparent 0);animation:sweep 1s linear forwards}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes sweep{to{--a:360deg}}
+#dots{display:none}
+#dark{position:fixed;inset:0;z-index:15;background:#000;overflow:hidden;touch-action:none;user-select:none;--x:50%;--y:55%}
+#dark .words{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:20px 20px 90px;font:700 clamp(1rem,2.8vh,1.5rem)/1.6 'Aref Ruqaa',serif;color:#ffe9c4;visibility:hidden}
+#dark .shade{position:absolute;inset:0;background:#000;pointer-events:none}
+#dark.lit .words{visibility:visible}
+#dark.lit .shade{background:radial-gradient(circle at var(--x) var(--y),#ff9d2e33 0,#c2510022 60px,#000000b0 120px,#000 185px);animation:flicker .23s infinite alternate}
+#dark h2{position:absolute;top:18%;inset-inline:0;padding:0 16px;margin:0;color:#EEDCC8;animation:zoom 1.2s both}
+#dark.lit h2,#dark.lit .strip{display:none}
+.match{position:absolute;left:var(--x);top:var(--y);width:8px;height:110px;margin-left:-4px;border-radius:4px;background:linear-gradient(90deg,#8a5a2b,#e0b075,#8a5a2b);pointer-events:none}
+.match:before{content:"";position:absolute;top:-8px;left:-4px;width:16px;height:20px;border-radius:50%;background:#c41a12;box-shadow:0 0 8px #c41a1288}
+.match i{position:absolute;bottom:100%;left:-13px;width:34px;height:56px;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 80%,#fff 0 18%,#ffe066 35%,#ff8a1f 65%,#e8360000 90%);box-shadow:0 0 40px 14px #ff9d2e66;transform-origin:50% 100%;opacity:0}
+.lit .match i{opacity:1;animation:flame .18s infinite alternate}
+#dark .strip{position:absolute;top:52%;left:7%;right:7%;height:74px;display:flex;align-items:flex-end;justify-content:center;border-radius:10px;border:3px solid #EEDCC866;background:radial-gradient(#e0392b 1.5px,transparent 2px) 0 0/7px 7px,radial-gradient(#5a0703 1.5px,#97140c 2px) 3px 3px/9px 9px;color:#fff;font-weight:700;text-shadow:0 1px 4px #000}
+#dark button{position:absolute;bottom:20px;left:50%;translate:-50%}
+@keyframes flame{to{transform:scale(.9,1.12) rotate(3deg)}}
+@keyframes flicker{to{opacity:.93}}
+#toon{position:fixed;inset:0;z-index:15;background:#0d0000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px}
+#toon .stage{width:min(100%,640px)}
+#toon svg{display:block;width:100%;border:3px solid var(--paper);border-radius:16px;animation:zoom .9s}
+#toon p{font:700 1.4rem/1.7 'Aref Ruqaa',serif;min-height:5rem}
+#toon i{align-self:flex-start;height:4px;background:var(--paper);transition:width 7.5s linear;width:0}
+#toon .bob{animation:bob 1.6s ease-in-out infinite}
+#toon .blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+#toon .blink2,#toon .beat{animation:beat .8s infinite alternate;transform-box:fill-box;transform-origin:center}
+#toon .up{animation:up 4s linear infinite;opacity:0}
+#toon .walk{animation:walk 7.5s linear both}
+#toon .jump{animation:jump .9s ease-in-out infinite alternate}
+#toon .spin{animation:spin 12s linear infinite;transform-origin:290px 140px}
+@keyframes bob{50%{translate:0 -3px}}
+@keyframes blink{95%{transform:scaleY(.1)}}
+@keyframes beat{to{transform:scale(1.25)}}
+@keyframes up{20%{opacity:1}to{translate:0 -270px;opacity:0}}
+@keyframes walk{from{translate:-130px 0}to{translate:80px 0}}
+@keyframes jump{to{translate:0 -14px}}
+</style>
+</head>
+<body>
+
+<section class="ticket" id="ticket">
+  <div class="top">
+    <h1>All Dreams Come True</h1>
+    <p>بطولة <b class="name"></b>، البطلة الوحيدة في فيلمي</p>
+    <div class="info">
+      <p><b>التاريخ</b>١ يناير ٢٠٢٧</p>
+      <p><b>الكرسي</b>جنبي</p>
+      <p><b>التمن</b>قلبك</p>
+    </div>
+  </div>
+  <div class="stub">
+    <div id="wait">
+      <p>الفيلم هيبدأ بعد</p>
+      <div id="count"></div>
+    </div>
+    <button id="enter" hidden>اقطعي التذكرة وادخلي 🎟️</button>
+  </div>
+</section>
+
+<main>
+  <section class="page" hidden>
+    <h2>سنة كاملة وإنتي البطلة</h2>
+    <div class="film" id="film"></div>
+    <p>اسحبي يمين وشمال، ودوسي على الصورة تكبر</p>
+    <button id="prev">اللي قبلها</button><button id="next">اللي بعدها</button>
+    <nav><button class="go" data-to="0">رجوع</button><button class="go" data-to="2">شوفي الفيلم 🎬</button></nav>
+  </section>
+
+  <section class="page" hidden>
+    <h2>الفيلم بتاعنا</h2>
+    <div class="screen"><video src="video.mp4" controls playsinline preload="metadata"></video></div>
+    <nav><button class="go" data-to="1">رجوع</button><button id="toMatch">في حاجة مستخبية 🔥</button></nav>
+  </section>
+
+  <section class="page" hidden>
+    <h2>وصلك جواب</h2>
+    <div id="env" role="button" tabindex="0" aria-label="افتحي الظرف">
+      <div class="back"></div>
+      <div class="letter"></div>
+      <div class="front"><span class="to">إلى Karen</span><span class="stamp">🎄<br>2027</span></div><div class="flap"></div><div class="seal">❤</div>
+    </div>
+    <p>دوسي على الظرف</p>
+    <nav><button class="go" data-to="2">رجوع</button><button class="go" data-to="4">في سؤال ليكي</button></nav>
+  </section>
+
+  <section class="page" hidden>
+    <div class="card">
+      <h2>تسمحيلي نعمل الجزء التاني سوا؟</h2>
+      <p>دي تاني سنة لينا مع بعض، وعايز كل سنة بعدها تبقى معاكي.</p>
+      <button class="yes">أيوه طبعاً ❤️</button>
+      <button class="yes">من غير ما تسأل 🥹</button>
+    </div>
+    <nav><button class="go" data-to="3">رجوع</button></nav>
+  </section>
+
+  <section class="page" id="sequel" hidden>
+    <div class="card">
+      <h2>الجزء التاني: قريباً في ٢٠٢٧</h2>
+      <p>بطولة <b class="name"></b>، وإنتاج وإخراج حبيبك أندرو.<br>كل سنة وإنتي حبيبتي 🎄</p>
+    </div>
+    <nav><button class="go" data-to="6">تترات النهاية 🎞️</button></nav>
+  </section>
+
+  <section class="page" hidden>
+    <div class="credits"><div>
+      <p>بطولة</p><h2>Karen</h2>
+      <p>إخراج</p><h2>Andrew</h2>
+      <p>أجمل صدفة</p><h2>2025</h2>
+      <h2>القصة مستمرة...</h2>
+    </div></div>
+    <nav><button class="go" data-to="0">نشوفه من الأول</button></nav>
+  </section>
+</main>
+<div id="sheet" hidden>
+  <article>
+    <p class="date">١ يناير ٢٠٢٧</p>
+    <p>حبيبتي Karen،</p>
+    <p>
+لو انتي بتقري الكلام ده دلوقتي، فاحنا غالبا قاعدين بنفتكر السنة اللي فاتت، وبنشوف ايه اللي اتغير فينا وايه اللي لسه زي ما هو.
+
+عارفة؟ انا نفسي واحنا بنقرا الجواب ده نفتكر كل التفاصيل الصغيرة قبل الكبيرة، ضحكنا، خروجاتنا، كلامنا، وحتى الايام اللي مكنتش احسن حاجه.
+
+نفسي نكون لسه فاكرين كل موقف ونضحك عليه، ونفتكر قد ايه كان عندنا حاجات نفسنا نعملها ولسه بنحاول نحققها.
+
+مش عارف السنة الجاية هتكون عاملة ازاي، ولا ايه اللي هيحصل فيها، بس اتمنى لما نقرا الكلام ده نكون مبسوطين بكل خطوة خدناها، وفخورين بنفسنا وبكل حاجه عدينا بيها.
+
+وعايزك تعرفي ان وجودك في السنة دي كان من احلى تفاصيلها بالنسبالي.
+
+يلا بقى قوليلي، ايه اكتر حاجه اتغيرت فينا من وقت ما قرينا الجواب ده؟
+</p>
+    <p>كل سنة وإنتي أحلى صدفة حصلتلي.</p>
+    <p class="sign">بحبك،<br>
+مش عارف واحنا بنقرا الكلام ده السنة الجاية هنكون وصلنا لفين، ولا هتكون الحياة خدتنا لفين، بس نفسي مهما الايام اتغيرت نفضل فاكرين احساسنا واحنا بنقرا الجواب ده.
+
+نفسي لما نبص ورا نلاقي اننا مكناش مجرد فترة حلوة في حياة بعض، لكن كنا سبب ان كل واحد فينا يتعلم ويكبر ويبقى احسن.
+
+ولو في حاجه واحدة عايزك تفتكريها من الجواب ده، فهي اني مكنتش بتمنى نعيش لحظات حلوة وبس، انا كنت بتمنى يكون لينا حكاية تستاهل نرجعلها بعد سنين ونقول ان كل ده كان حقيقي، وان كل لحظة عشناها كان ليها معنى.
+
+ولو الزمن رجع بينا لنفس اللحظة اللي بدأنا منها، هختار ان الحكاية دي تحصل تاني، بكل تفاصيلها، عشان في حاجات مش بنعرف قيمتها غير لما نعيشها، وانتي من الحاجات اللي نفسي افضل اختارها كل مرة.
+
+**ويا رب لما نقرا الكلام ده بعد سنين، نكون لسه بنبص لبعض بنفس النظرة، ولسه شايفين ان احلى حاجه في الحكاية دي انها لسه مكملة.
+Andrew
+</p>
+    <button id="shut">اطوي الجواب</button>
+  </article>
+</div>
+<div id="curtain"><i></i><i></i></div>
+
+<script>
+// ===== عدّل هنا =====
+const HER_NAME = "Karen";
+const TEST = false;          // خليها true عشان تجرب قبل الميعاد
+const OPEN_AT = new Date(202, 0, 1, 0, 0, 0);
+const CAPTIONS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+// ====================
+
+const $ = id => document.getElementById(id);
+document.querySelectorAll(".name").forEach(e => e.textContent = HER_NAME);
+
+const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const hat = '<path d="M14 22Q32-8 54 18Q34 10 14 22Z" fill="#a3120c"/><circle cx="54" cy="19" r="5" fill="#fff"/>';
+const paws = c => `<g fill="${c}" stroke="#2a0a05" stroke-width="2"><ellipse cx="18" cy="65" rx="9" ry="6"/><ellipse cx="48" cy="65" rx="9" ry="6"/></g>`;
+const CAT = `<path d="M9 40L11 8l20 14h4L55 8l2 32C57 72 9 72 9 40Z" fill="#8d8a99" stroke="#2a0a05" stroke-width="2"/><g fill="#2a0a05"><circle cx="23" cy="38" r="3.5"/></g><path d="M39 38q5-5 10 0M28 50q5 5 10 0M4 44l12 2M62 44l-12 2" fill="none" stroke="#2a0a05" stroke-width="2"/><path d="M29 45h8l-4 4z" fill="#d4606b"/>${paws("#8d8a99")}`;
+const PENGUIN = `<ellipse cx="33" cy="43" rx="26" ry="27" fill="#24303f"/><ellipse cx="33" cy="49" rx="18" ry="20" fill="#fff"/><g fill="#2a0a05"><circle cx="25" cy="39" r="4"/><circle cx="41" cy="39" r="4"/></g><path d="M26 46h14l-7 8z" fill="#f29a2e"/>${hat}${paws("#f29a2e")}`;
+const BEARS = `<svg class="bears" viewBox="0 0 140 72" aria-hidden="true"><g transform="translate(2)">${CAT}</g><g transform="translate(70)">${PENGUIN}</g></svg>`;
+
+// صور الشهور: photos/karen1.jpg لحد photos/karen12.jpg
+CAPTIONS.forEach((month, i) => {
+  const fig = document.createElement("figure");
+  fig.innerHTML = `${BEARS}
+    <header><span>‹</span><div><b>${month}</b><small>2026</small></div><span>Edit</span></header>
+    <div class="shot">📷 karen${i + 1}.jpg</div>
+    <footer>${icon("M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2")}<button aria-label="قلب">${icon("M12 21C5 15 3 12 3 8.500C3 3 10 2 12 7C14 2 21 3 21 8.500C21 12 19 15 12 21Z")}</button>${icon("M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6")}</footer>`;
+  const img = new Image();
+  img.alt = month;
+  img.draggable = false;
+  img.onload = () => {
+    fig.querySelector(".shot").replaceChildren(img);
+    const ratio = img.naturalWidth / img.naturalHeight;
+    const w = Math.min(280, Math.max(210, 320 * ratio));
+    fig.style.width = w + "px";
+    fig.style.marginLeft = -w / 2 + "px";
+  };
+  const exts = ["jpg", "jpeg", "png", "JPG"];
+  let k = 0;
+  const paths = ["", "photos/"].flatMap(dir => exts.map(e => `${dir}karen${i + 1}.${e}`));
+  img.onerror = () => { if (++k < paths.length) img.src = paths[k]; };
+  img.src = paths[0];
+  const heart = fig.querySelector("footer button");
+  heart.onclick = e => { e.stopPropagation(); heart.classList.toggle("liked"); };
+  fig.onclick = () => {
+    if (dragged) return;
+    if (i !== current) return go(i);
+    if (!img.naturalWidth) return;
+    const big = document.createElement("div");
+    big.className = "big";
+    big.style.backgroundImage = `url(${img.src})`;
+    big.onclick = () => big.remove();
+    document.body.append(big);
+  };
+  $("film").append(fig);
+});
+
+let current = 0, startX = 0, dragged = false, auto;
+function go(n) {
+  const figs = $("film").children, len = figs.length;
+  current = (n + len) % len;
+  [...figs].forEach((f, i) => {
+    let d = (i - current + len) % len;
+    if (d > len / 2) d -= len;
+    f.style.transform = `translateX(${d * 120}px) scale(${1 - Math.min(Math.abs(d), 3) * .15}) rotateY(${-d * 18}deg)`;
+    f.style.opacity = Math.abs(d) > 2 ? 0 : 1;
+    f.style.pointerEvents = Math.abs(d) > 2 ? "none" : "auto";
+    f.style.zIndex = 10 - Math.abs(d);
+  });
+  clearTimeout(auto);
+  auto = setTimeout(() => go(current + 1), 4000);
+}
+$("film").onpointerdown = e => { startX = e.clientX; dragged = false; };
+$("film").onpointerup = e => {
+  const dx = e.clientX - startX;
+  if (Math.abs(dx) > 40) { dragged = true; go(current + (dx > 0 ? -1 : 1)); }
+};
+$("prev").onclick = () => go(current - 1);
+$("next").onclick = () => go(current + 1);
+go(0);
+
+function tick() {
+  const left = OPEN_AT - Date.now();
+  if (left <= 0 || TEST) {
+    $("wait").hidden = true;
+    $("enter").hidden = false;
+    clearInterval(timer);
+    return;
+  }
+  const s = Math.floor(left / 1000);
+  const parts = [["يوم", s / 86400], ["ساعة", s / 3600 % 24], ["دقيقة", s / 60 % 60], ["ثانية", s % 60]];
+  $("count").innerHTML = parts.map(([label, v]) => `<div><b>${Math.floor(v)}</b>${label}</div>`).join("");
+}
+const timer = setInterval(tick, 1000);
+tick();
+
+// عداد السينما
+function leader() {
+  const box = document.createElement("div");
+  box.id = "leader";
+  document.body.append(box);
+  let n = 3;
+  const step = () => {
+    if (!n) { show(1); setTimeout(() => box.remove(), 750); return; }
+    box.innerHTML = `<b>${["١", "٢", "٣"][n - 1]}</b>`;
+    n--;
+    setTimeout(step, 1000);
+  };
+  step();
+}
+
+// صفحة عود الكبريت
+function matchPage() {
+  const w = document.createElement("div");
+  w.id = "dark";
+  w.innerHTML = `
+    <div class="words">
+      <p>عارف ان الفيلم مش احسن حاجه بس الي عرفت اعملو وفرحت اوي بيه</p>
+      <p>كارين،</p>
+      <p>قبل معرفك انا كنت بتبسط باي حاجه دلوقتي مفيش حاجه بقت بتبسطني غيرك</p>
+      <p>هفضل دايما احب اقل حاجه منك وهفضل احب ضحكتك وهفضل احب ديما اني اشوفها</p>
+      <p>انا اعتبرتك بنتي ومراتي وخطيبتي وصحبتي وكل حاجه وواثق فيكي وواثق في الايام انها هتثبتلي ده اكتر واكتر</p>
+      <p>و فيه يوم حسيتي انك مضايقه انا موجود هسمعلك وهحب اسمعلك ديما واحاول احل مشاكلك او اهون عليكي</p>
+      <p>نفسي افضل ماسكك ايدك ديما وحاضنك ونفسي حبنا لبعض ميخلصش نهائي ويزيد مع الوقت</p>
+      <p>عايز اكبر معاكي سنه ورا سنه يكارين ونكمل بعض ديما</p>
+      <p>ولو ضايقتك في يوم حقكك عليا</p>
+      <p>وعايز اقولك اني بحبك اوي بامانة❤</p>
+      <p>وحاجه كمان انتي زي عود الكبريت ده نورتيلي حياتي حتا وهي ضلمة وخلاكي تطلعي مني احسن واحن شخص انا مكنتش عارف انو موجود جوايا</p>
+    </div>
+    <div class="shade"></div>
+    <h2>تعرفي تولعي عود الكبريت؟</h2>
+    <div class="match"><i></i></div>
+    <div class="strip">امشي بالعود على البارود الأحمر</div>
+    <button hidden>كمّلي ❤</button>`;
+  document.body.append(w);
+  const strip = w.querySelector(".strip"), btn = w.querySelector("button");
+  let lit = false, held = false, last = null, rubbed = 0;
+  const move = (x, y) => {
+    w.style.setProperty("--x", Math.min(innerWidth - 10, Math.max(10, x)) + "px");
+    w.style.setProperty("--y", Math.min(innerHeight - 90, Math.max(60, y)) + "px");
+  };
+  move(innerWidth / 2, innerHeight - 160);
+  const light = () => {
+    lit = true;
+    w.classList.add("lit");
+    navigator.vibrate?.(60);
+    setTimeout(() => btn.hidden = false, 8000);
+  };
+  w.onpointerdown = e => {
+    if (e.target === btn) return;
+    held = true;
+    last = null;
+    w.setPointerCapture(e.pointerId);
+    drag(e);
+  };
+  const drag = e => {
+    if (!held) return;
+    const x = e.clientX, y = e.clientY - 70; // الراس فوق الصباع
+    move(x, y);
+    const r = strip.getBoundingClientRect();
+    if (!lit && last !== null && x > r.left && x < r.right && y > r.top - 14 && y < r.bottom + 14) {
+      rubbed += Math.abs(x - last);
+      if (rubbed > 80) light();
+    }
+    last = x;
+  };
+  w.onpointermove = drag;
+  w.onpointerup = w.onpointercancel = () => held = false;
+  btn.onclick = () => { show(3); setTimeout(() => w.remove(), 750); };
+}
+
+// التنقل بين الصفحات
+document.getElementById("toMatch").onclick = () => {
+  document.querySelector("video").pause();
+  matchPage();
+};
+const pages = [$("ticket"), ...document.querySelectorAll(".page")];
+// مؤشر الصفحات
+const dots = document.createElement("div");
+dots.id = "dots";
+dots.innerHTML = "<i></i>".repeat(7);
+document.body.append(dots);
+const mark = n => [...dots.children].forEach((x, i) => x.classList.toggle("on", i === n));
+mark(0);
+let busy = false;
+function show(n) {
+  if (busy) return;
+  busy = true;
+  $("curtain").classList.add("shut");
+  setTimeout(() => {
+    pages.forEach((p, i) => p.hidden = i !== n);
+    $("ticket").classList.remove("torn");
+    document.querySelector("video").pause();
+    scrollTo(0, 0);
+    mark(n);
+    $("env").classList.remove("open");
+    clearTimeout(letterTimer);
+    $("sheet").hidden = true;
+    $("curtain").classList.remove("shut");
+    busy = false;
+  }, 750);
+}
+// الظرف
+const env = $("env");
+env.onclick = () => {
+  if (env.classList.contains("open")) return;
+  env.classList.add("open");
+  for (let i = 0; i < 20; i++) snow("✨");
+  letterTimer = setTimeout(() => {
+    $("sheet").hidden = false;
+    $("sheet").scrollTop = 0;
+  }, 2200);
+};
+let letterTimer;
+document.querySelectorAll("#sheet article p").forEach((p, i) => p.style.animationDelay = 1 + i * .9 + "s");
+$("shut").onclick = () => {
+  $("sheet").hidden = true;
+  env.classList.remove("open");
+};
+env.onkeydown = e => { if (e.key === "Enter") env.click(); };
+env.onpointermove = e => {
+  const r = env.getBoundingClientRect();
+  env.style.transform = `perspective(900px) rotateY(${(e.clientX - r.left - r.width / 2) / 14}deg) rotateX(${(r.top + r.height / 2 - e.clientY) / 14}deg)`;
+};
+env.onpointerleave = () => env.style.transform = "";
+document.querySelectorAll(".go").forEach(b => b.onclick = () => show(+b.dataset.to));
+$("enter").onclick = () => {
+  $("ticket").classList.add("torn");
+  setTimeout(leader, 700);
+};
+
+function snow(char) {
+  const f = document.createElement("span");
+  f.className = "snow";
+  f.textContent = char;
+  f.style.left = Math.random() * 100 + "vw";
+  f.style.animationDuration = 6 + Math.random() * 8 + "s";
+  f.style.animationDelay = -Math.random() * 8 + "s";
+  document.body.append(f);
+  if (char !== "❄") setTimeout(() => f.remove(), 9000);
+}
+for (let i = 0; i < 30; i++) snow("❄");
+
+document.querySelectorAll(".yes").forEach(b => b.onclick = () => {
+  for (let i = 0; i < 30; i++) snow("❤️");
+  show(5);
+});
+// ===== فيلم الكرتون =====
+function person(girl, x, o = {}) {
+  const skin = girl ? "#eeb997" : "#c99068", shirt = o.wed ? (girl ? "#fff" : "#f4ead2") : (girl ? "#4a2a2a" : "#17171b");
+  const hairC = girl ? "#2a1a17" : "#1d1310";
+  const curls = list => list.map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="${hairC}"/>`).join("");
+  const t = `translate(${x} ${270 + (o.dy || 0)}) rotate(${o.lean || 0}) scale(${o.s || 1})`;
+  const back = girl ? curls([[-28,-152,15],[28,-152,15],[-33,-130,15],[33,-130,15],[-30,-108,14],[30,-108,14],[0,-168,27]]) : "";
+  const legs = o.wed && girl ? `<path d="M-18-70L-48 0H48L18-70Z" fill="#fff"/>` : `<path d="M-11-55V-3M11-55V-3" stroke="#2c2c38" stroke-width="15" stroke-linecap="round"/>`;
+  const extra = o.wed && !girl ? `<path d="M-24-112L-40-20H-18L0-95L18-20H40L24-112Z" fill="#fff8e4" stroke="#d9a93c" stroke-width="3"/><path d="M0-90v24M-8-82h16" stroke="#d9a93c" stroke-width="4"/>`
+    : girl ? (o.wed ? "" : `<path d="M-10-113Q0-90 10-113" fill="none" stroke="#e8b84a" stroke-width="2"/><circle cy="-101" r="3.5" fill="#e8b84a"/>`) : `<ellipse cy="-86" rx="14" ry="8" fill="none" stroke="#c98f55" stroke-width="3"/>`;
+  const eyes = o.shut ? `<path d="M-16-148q6 6 12 0M4-148q6 6 12 0" fill="none" stroke="#2a1410" stroke-width="2.5"/>`
+    : `<g class="blink" fill="#2a1410"><circle cx="-10" cy="-149" r="3.5"/><circle cx="10" cy="-149" r="3.5"/></g>`;
+  const hair = girl ? curls([[-22,-170,11],[-8,-178,12],[9,-178,12],[22,-169,11]]) : curls([[-23,-168,10],[-12,-178,11],[2,-181,12],[15,-177,11],[24,-167,9]]);
+  const crown = o.wed ? `<path d="M-18-182l-2-18 11 9 9-14 9 14 11-9-2 18Z" fill="#e8b84a"/>` : "";
+  const veil = o.wed && girl ? `<path d="M-24-180Q-60-120-52-50L-28-90Z" fill="#fff" opacity=".65"/>` : "";
+  const body = `<g transform="${t}"><g class="bob">${back}${veil}${legs}<path d="M-25-105Q0-126 25-105L20-50H-20Z" fill="${shirt}"/>${extra}<rect x="-7" y="-128" width="14" height="14" fill="${skin}"/><circle cy="-148" r="29" fill="${skin}"/>${eyes}<circle cx="-17" cy="-138" r="5" fill="#e86b6b" opacity=".35"/><circle cx="17" cy="-138" r="5" fill="#e86b6b" opacity=".35"/><path d="M-9-136Q0-127 9-136" fill="#fff" stroke="#8a2f2a" stroke-width="2"/>${hair}${crown}</g></g>`;
+  const a = o.arms || [[-34,-85,-33,-60], [34,-85,33,-60]];
+  const arms = `<g transform="${t}"><g class="bob">${a.map(([ex, ey, hx, hy], i) => `<path d="M${i ? 20 : -20}-105Q${ex} ${ey} ${hx} ${hy}" fill="none" stroke="${shirt}" stroke-width="12" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="7" fill="${skin}"/>`).join("")}</g></g>`;
+  return [body, arms];
+}
+const couple = (a, b) => a[0] + b[0] + a[1] + b[1];
+const rect = (c, y = 0, h = 300) => `<rect y="${y}" width="400" height="${h}" fill="${c}"/>`;
+const hearts = [60, 130, 200, 270, 340].map((x, i) => `<text class="up" style="animation-delay:${i * .8}s" x="${x}" y="290" font-size="22" fill="#ff5c7a">❤</text>`).join("");
+const curtains = `<path d="M0 0H70Q40 150 75 270H0ZM400 0H330Q360 150 325 270H400Z" fill="#8a120d"/>`;
+const arch = `<path d="M110 270V100a90 90 0 01180 0V270" fill="#6b3f1f" stroke="#e8b84a" stroke-width="6"/><path d="M200 30v60M178 50h44" stroke="#ffd76a" stroke-width="8"/>`;
+const candles = [40, 75, 325, 360].map(x => `<rect x="${x - 4}" y="190" width="8" height="80" fill="#fff3d6"/><ellipse class="blink2" cx="${x}" cy="180" rx="5" ry="10" fill="#ffb02e"/>`).join("");
+const wheel = `<path d="M290 140L255 270M290 140L325 270" stroke="#ccc" stroke-width="6"/><g class="spin"><circle cx="290" cy="140" r="90" fill="none" stroke="#eee" stroke-width="4"/>${[0,1,2,3,4,5].map(i => { const a = i * Math.PI / 3, x = 290 + 90 * Math.cos(a), y = 140 + 90 * Math.sin(a); return `<path d="M290 140L${x} ${y}" stroke="#eee" stroke-width="2"/><circle cx="${x}" cy="${y}" r="12" fill="${i % 2 ? "#ff5c7a" : "#ffd76a"}"/>`; }).join("")}</g>`;
+const G = (x, o) => person(true, x, o), B = (x, o) => person(false, x, o);
+const SCENES = [
+  ["الحكاية بدأت بمسرحية في الكنيسة 🎭", () => rect("#2a1630") + arch + rect("#7a4a28", 250, 50) + couple(B(100), G(300)) + curtains],
+  ["وفي مسرح راشي قلتلك أول مرة: بحبك", () => rect("#120608") + `<path d="M200 0L70 270H330Z" fill="#fff3c4" opacity=".2"/>` + couple(B(150, { arms: [[-34,-85,-33,-60],[50,-90,48,-112]] }), G(255, { arms: [[-30,-100,-8,-120],[30,-100,8,-120]] })) + `<text class="beat" x="205" y="80" font-size="44" text-anchor="middle" fill="#ff3b5c">❤</text>` + rect("#5a3018", 270, 30) + curtains],
+  ["جربنا حاجات كتير ولفينا سوا", () => rect("#8fd0f0") + [20,110,210,300].map((x, i) => `<rect x="${x}" y="${110 + i % 2 * 40}" width="75" height="200" fill="${["#e8c9a0","#d98f6c","#b9c98a","#c9a0c0"][i]}"/>`).join("") + rect("#6b6b72", 260, 40) + `<g class="walk">${couple(B(170, { arms: [[-34,-85,-33,-60],[30,-80,35,-68]] }), G(240, { arms: [[-30,-80,-35,-68],[34,-85,33,-60]] }))}</g>`],
+  ["وروحنا الملاهي وضحكنا من قلبنا 🎡", () => rect("#1b1b48") + wheel + rect("#2f5a3a", 262, 38) + `<g class="jump">${couple(B(80, { arms: [[-45,-110,-48,-150],[34,-85,33,-60]] }), G(160, { arms: [[-34,-85,-33,-60],[45,-110,48,-150]] }))}</g>`],
+  ["وأحلى مكان في الدنيا… حضنك", () => rect("#f2a48c") + `<circle cx="200" cy="140" r="90" fill="#ffd9a0"/>` + rect("#7a3b4a", 268, 32) + couple(B(170, { shut: true, lean: 4, arms: [[-25,-70,30,-75],[55,-115,68,-92]] }), G(230, { shut: true, lean: -6, arms: [[-55,-95,-65,-80],[10,-70,-30,-72]] })) + hearts],
+  ["بوسة على راسك… إنتي أماني", () => rect("#3b2250") + `<circle cx="320" cy="60" r="30" fill="#fff3c4"/>` + rect("#1f1530", 268, 32) + couple(B(158, { s: 1.12, lean: 15, shut: true, arms: [[-25,-75,10,-70],[50,-95,50,-78]] }), G(228, { s: .92, shut: true })) + hearts],
+  ["وبوسة على إيدك… وعد مني", () => rect("#f4cbb8") + couple(B(160, { dy: 35, lean: 10, shut: true, arms: [[-34,-85,-33,-60],[30,-70,22,-98]] }), G(245, { arms: [[-45,-85,-60,-105],[34,-85,33,-60]] })) + rect("#8a4b55", 270, 30) + hearts],
+  ["ويوم ما تكتمل الحكاية… هنتجوز قدام الهيكل 💍", () => rect("#3a1c10") + arch + candles + rect("#8a120d", 262, 38) + couple(B(170, { wed: true, arms: [[-34,-85,-33,-60],[30,-75,30,-70]] }), G(232, { wed: true, arms: [[-30,-75,-32,-70],[34,-85,33,-60]] })) + hearts]
+];
+function cartoon() {
+  const w = document.createElement("div");
+  w.id = "toon";
+  w.innerHTML = `<div class="stage"></div><p></p><i></i><button>تخطي</button>`;
+  document.body.append(w);
+  const song = new Audio("song.mp3");
+  song.play().catch(() => {});
+  const [stage, cap, bar, btn] = w.children;
+  let n = 0, timer;
+  const next = () => {
+    if (n === SCENES.length) { btn.textContent = "كمّلي ❤"; cap.textContent = "والباقي نكتبه سوا ❤"; return; }
+    const [text, draw] = SCENES[n++];
+    stage.innerHTML = `<svg viewBox="0 0 400 300">${draw()}</svg>`;
+    cap.textContent = text;
+    bar.style.width = n / SCENES.length * 100 + "%";
+    timer = setTimeout(next, 7500);
+  };
+  next();
+  btn.onclick = () => { clearTimeout(timer); song.pause(); show(2); setTimeout(() => w.remove(), 750); };
+}
+document.querySelector('.go[data-to="2"]').onclick = cartoon;
+</script>
+</body>
+</html>
